@@ -1,0 +1,7 @@
+An AI agent with a wallet is a liability. OrbitReceipt is the guardrail between the agent and the money, built for Stellar testnet.
+
+The agent proposes a structured payment intent: amount, destination, asset, memo, purpose. A pure policy engine checks it against eleven rules: per-transaction and daily limits, destination and purpose allowlists, memo-hash binding to the invoice being settled, a velocity cap, and duplicate detection. The verdict is APPROVE or DENY, with machine-readable reason codes and evidence for every rule. A clean twenty-five XLM payment passes. An over-limit payment is denied. A payment to a non-allowlisted address is denied. A duplicate is denied.
+
+Approved payments produce a real signed Stellar testnet envelope: hand-written XDR, protocol transaction hashing, ed25519 signing. Every verdict, approved or denied, is sealed into a receipt. Verification re-runs the policy engine on the embedded evidence, so an edited receipt fails even when resealed. Forty-six tests cover the rules, the StrKey checksums, the XDR wire format, and the tamper cases.
+
+OrbitReceipt runs fully offline with a published throwaway test key. One command puts the approved payment on testnet. Agents propose. OrbitReceipt decides. The receipt proves it.

@@ -1,0 +1,8 @@
+file 'snap22.jpg'
+duration 24
+file 'snap26.jpg'
+duration 24
+file 'snap22.jpg'
+duration 22
+file 'snap26.jpg'
+duration 26
