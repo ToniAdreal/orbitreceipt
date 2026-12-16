@@ -35,12 +35,16 @@ async function horizonJson(path) {
   return res.json();
 }
 
-async function fundAndSequence(accountId) {
+async function fundAccount(accountId) {
   const fb = await fetch(`${FRIENDBOT}/?addr=${encodeURIComponent(accountId)}`);
   if (!fb.ok && fb.status !== 400) {
     // 400 usually means "account already funded"; anything else is fatal.
     throw new Error(`friendbot -> HTTP ${fb.status}`);
   }
+}
+
+async function fundAndSequence(accountId) {
+  await fundAccount(accountId);
   const account = await horizonJson(`/accounts/${accountId}`);
   return BigInt(account.sequence) + 1n;
 }
@@ -104,6 +108,9 @@ async function main() {
       console.log(`  tx hash: ${receipt.body.tx.txHashHex}`);
       console.log(`  envelope XDR: ${receipt.body.tx.envelopeXdrBase64}`);
       if (submit) {
+        // A payment to a nonexistent account fails with op_no_destination;
+        // create the destination test account via friendbot first.
+        await fundAccount(receipt.body.tx.destination);
         const result = await submitEnvelope(receipt.body.tx.envelopeXdrBase64);
         console.log(`  SUBMITTED: ${result.hash}`);
         console.log(

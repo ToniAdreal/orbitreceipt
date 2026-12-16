@@ -57,9 +57,9 @@ Offline dry run (`npm run testnet:dry`), deterministic across runs:
 | No memo | DENY | `MEMO_REQUIRED` |
 | Repeat of the clean payment | DENY | `DUPLICATE_INTENT` |
 
-Approved demo transaction (testnet envelope, signed locally, sequence 1001 placeholder): hash `738f3949a883750c92373123c326ad61fec9e8dacf6330b4903af4fecc51aae9`. After `npm run testnet:submit`, replace this row with the live hash and explorer link.
+Approved demo transaction, live on Stellar testnet: hash [`4364931ffc40795ef92c021a0021d6c38990653138be1a1fb0b03ae21b77e4f5`](https://stellar.expert/explorer/testnet/tx/4364931ffc40795ef92c021a0021d6c38990653138be1a1fb0b03ae21b77e4f5) — 25 XLM payment from the agent test account `GDP7FBUEA4ENYHWTUMRIUYBI5H45GUPXTF6BI6SBYBWBSIOJ7YFPABQ6` to the allowlisted vendor, hash memo bound to INV-2026-0042, ledger 6275401, `successful: true` on Horizon testnet. Reproduce with `npm run testnet:submit` (funds the test accounts via friendbot, signs, submits).
 
-Test suite: 46 tests across 5 files — SHA-256 FIPS vectors, StrKey checksums and round-trips, XDR wire layout parsed back by an independent reader, signature verification over the signature base, every policy rule including boundary cases (daily limit across UTC midnight, velocity window, duplicate window expiry), and receipt tamper cases (flipped decision, edited amount resealed, forged tx hash resealed, edited check evidence resealed).
+Test suite: 47 tests across 5 files — SHA-256 FIPS vectors, StrKey checksums and round-trips, XDR wire layout parsed back by an independent reader, signature verification over the transaction hash (SHA-256 of the signature base, the payload Stellar actually verifies), every policy rule including boundary cases (daily limit across UTC midnight, velocity window, duplicate window expiry), and receipt tamper cases (flipped decision, edited amount resealed, forged tx hash resealed, edited check evidence resealed).
 
 ## Project layout
 

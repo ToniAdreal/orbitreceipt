@@ -9,6 +9,7 @@ import {
   buildPaymentTransactionXdr,
   buildUnsignedEnvelope,
   signatureBase,
+  signingPayload,
   TESTNET_PASSPHRASE,
   transactionHashHex,
   type PaymentTxParams,
@@ -143,17 +144,35 @@ describe('envelope and transaction hash', () => {
     expect(b.txHashHex).not.toBe(a.txHashHex);
   });
 
-  it('attaches a signature that verifies over the signature base', async () => {
+  it('derives the published test account id from the seed', async () => {
+    const keypair = await keypairFromSeed(AGENT_SEED);
+    expect(keypair.accountId).toBe(
+      'GDP7FBUEA4ENYHWTUMRIUYBI5H45GUPXTF6BI6SBYBWBSIOJ7YFPABQ6',
+    );
+    expect(decodeAccountId(keypair.accountId)).toEqual(keypair.publicKeyRaw);
+  });
+
+  it('attaches a signature that verifies over the transaction hash', async () => {
     const keypair = await keypairFromSeed(AGENT_SEED);
     const p = params(keypair.accountId);
     const txXdr = buildPaymentTransactionXdr(p);
     const base = signatureBase(txXdr, TESTNET_PASSPHRASE);
-    const signature = await keypair.sign(base);
+    // Stellar verifies signatures over SHA-256(signature base), the tx hash.
+    // Regression: signing the raw base produced tx_bad_auth on Horizon.
+    const payload = signingPayload(txXdr, TESTNET_PASSPHRASE);
+    expect(bytesToHex(payload)).toBe(transactionHashHex(txXdr, TESTNET_PASSPHRASE));
+    const signature = await keypair.sign(payload);
     const envelope = attachSignature(p, TESTNET_PASSPHRASE, keypair.publicKeyRaw, signature);
     expect(envelope.signed).toBe(true);
+    expect(envelope.signingPayloadHex).toBe(bytesToHex(payload));
+    expect(
+      await verifySignature(keypair.publicKeyRaw, payload, signature),
+    ).toBe(true);
+    // The raw-base signature is exactly what Horizon rejected: it must not
+    // be what the envelope carries.
     expect(
       await verifySignature(keypair.publicKeyRaw, base, signature),
-    ).toBe(true);
+    ).toBe(false);
     // Parse the envelope back: type, tx bytes, one decorated signature.
     const r = new Reader(base64ToBytes(envelope.envelopeXdrBase64));
     expect(r.uint32()).toBe(2); // ENVELOPE_TYPE_TX
@@ -164,7 +183,7 @@ describe('envelope and transaction hash', () => {
     expect(r.opaqueVar()).toEqual(signature);
     expect(r.done()).toBe(true);
     // A signature over a tampered payload must not verify.
-    const tampered = new Uint8Array(base);
+    const tampered = new Uint8Array(payload);
     tampered[tampered.length - 1] ^= 0xff;
     expect(
       await verifySignature(keypair.publicKeyRaw, tampered, signature),

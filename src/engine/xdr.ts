@@ -217,6 +217,17 @@ export function transactionHashHex(
   return bytesToHex(sha256Bytes(signatureBase(txXdr, passphrase)));
 }
 
+// The bytes an ed25519 signer must sign. Stellar verifies signatures over
+// the transaction hash — SHA-256 of the signature base — not over the raw
+// signature base itself. Signing the raw base yields tx_bad_auth on Horizon
+// (regression covered in test/xdr.test.ts).
+export function signingPayload(
+  txXdr: Uint8Array,
+  passphrase: string,
+): Uint8Array {
+  return sha256Bytes(signatureBase(txXdr, passphrase));
+}
+
 export interface DecoratedSignature {
   hintHex: string;
   signatureHex: string;
@@ -264,7 +275,12 @@ export interface BuiltEnvelope {
   envelopeXdrBase64: string;
   txHashHex: string;
   signed: boolean;
+  // Raw signature base (networkId || envelopeType || tx). Do NOT sign this
+  // directly; sign signingPayloadHex, its SHA-256.
   signatureBaseHex: string;
+  // SHA-256 of the signature base, i.e. the transaction hash bytes. This is
+  // the payload Stellar expects an ed25519 signature over.
+  signingPayloadHex: string;
 }
 
 export function buildUnsignedEnvelope(
@@ -279,6 +295,7 @@ export function buildUnsignedEnvelope(
     txHashHex: transactionHashHex(txXdr, passphrase),
     signed: false,
     signatureBaseHex: bytesToHex(signatureBase(txXdr, passphrase)),
+    signingPayloadHex: bytesToHex(signingPayload(txXdr, passphrase)),
   };
 }
 
@@ -299,5 +316,6 @@ export function attachSignature(
     txHashHex: transactionHashHex(txXdr, passphrase),
     signed: true,
     signatureBaseHex: bytesToHex(signatureBase(txXdr, passphrase)),
+    signingPayloadHex: bytesToHex(signingPayload(txXdr, passphrase)),
   };
 }

@@ -61,7 +61,11 @@ export async function evaluateAndIssue(
       keypair.publicKeyRaw,
       new Uint8Array(64),
     );
-    const signature = await keypair.sign(hexToBytes(unsigned.signatureBaseHex));
+    // Stellar verifies ed25519 signatures over the transaction hash
+    // (SHA-256 of the signature base), not the raw signature base.
+    const signature = await keypair.sign(
+      hexToBytes(unsigned.signingPayloadHex),
+    );
     const signed = attachSignature(
       params,
       TESTNET_PASSPHRASE,
