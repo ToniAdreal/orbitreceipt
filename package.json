@@ -1,0 +1,28 @@
+{
+  "name": "orbitreceipt",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "OrbitReceipt: a deterministic payment guardrail for AI agents on Stellar testnet. Policy checks before any payment, hash-sealed receipts for every verdict.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "demo": "vite --port 5173",
+    "testnet:dry": "node scripts/testnet-demo.mjs",
+    "testnet:submit": "node scripts/testnet-demo.mjs --submit"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0",
+    "vitest": "^3.2.0"
+  }
+}
